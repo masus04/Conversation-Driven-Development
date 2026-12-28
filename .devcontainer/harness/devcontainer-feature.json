@@ -1,0 +1,21 @@
+{
+  "id": "harness",
+  "version": "1.0.0",
+  "name": "The harness's tools",
+  "description": "Git, just, Python, gh and Claude Code. Logins and transcripts are kept on a volume.",
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/devcontainers/features/git",
+    "ghcr.io/devcontainers/features/python"
+  ],
+  "mounts": [
+    {"type": "volume", "source": "harness-${devcontainerId}", "target": "/var/lib/harness"}
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/var/lib/harness/claude",
+    "GH_CONFIG_DIR": "/var/lib/harness/gh"
+  },
+  "customizations": {
+    "vscode": {"extensions": ["anthropic.claude-code"]}
+  }
+}

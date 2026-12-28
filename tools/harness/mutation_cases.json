@@ -1,0 +1,395 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "tools/harness/run_tests.py",
+    "--failfast"
+  ],
+  "parallel": 10,
+  "cases": [
+    {
+      "name": "A page that was just written and not committed yet isn't checked, so its broken links pass.",
+      "file": "tools/harness/repository.py",
+      "find": "\"--cached\", \"--others\", \"--exclude-standard\"",
+      "replace": "\"--cached\""
+    },
+    {
+      "name": "Updating one link in a file with Windows line ends rewrites every line of that file.",
+      "file": "tools/harness/repository.py",
+      "find": "(folder / path).read_bytes().decode(\"utf-8\")",
+      "replace": "(folder / path).read_text(encoding=\"utf-8\")"
+    },
+    {
+      "name": "The note of how far the last dream read is kept in one worktree only, so other worktrees don't know of it and it is deleted with that worktree.",
+      "file": "tools/harness/repository.py",
+      "find": "\"--git-common-dir\"",
+      "replace": "\"--git-dir\""
+    },
+    {
+      "name": "Links to a page that was just deleted still pass the link check.",
+      "file": "tools/harness/repository.py",
+      "find": "if path and (folder / path).exists() and not",
+      "replace": "if path and not"
+    },
+    {
+      "name": "The checks report problems but end as a success, so CI and `just check` pass on broken docs.",
+      "file": "tools/harness/repository.py",
+      "find": "sys.exit(1)\n",
+      "replace": "sys.exit(0)\n"
+    },
+    {
+      "name": "A project whose main branch isn't called main has that setting ignored.",
+      "file": "tools/harness/repository.py",
+      "find": "values.get(\"mainBranch\", \"main\")",
+      "replace": "\"main\""
+    },
+    {
+      "name": "A page missing from its directory's index passes as soon as any other page links to it.",
+      "file": "tools/harness/links.py",
+      "find": "linked.get(f\"{folder}/README.md\", set())",
+      "replace": "set().union(*linked.values())"
+    },
+    {
+      "name": "Moving an issue overwrites the wrong characters in every page that has code before the link on the same line.",
+      "file": "tools/harness/links.py",
+      "find": "re.sub(r\"[^\\n]\", \" \", text)",
+      "replace": "re.sub(r\"[^\\n]\", \"\", text)"
+    },
+    {
+      "name": "A link with one `../` too many, which leads out of the repository, passes the check.",
+      "file": "tools/harness/links.py",
+      "find": "                return None\n            parts.pop()",
+      "replace": "                continue\n            parts.pop()"
+    },
+    {
+      "name": "A broken link that has a title behind its target passes the check.",
+      "file": "tools/harness/links.py",
+      "find": "(?:\\s+(?:\"[^\"]*\"|'[^']*'))?",
+      "replace": ""
+    },
+    {
+      "name": "A link to a section that doesn't exist passes the link check.",
+      "file": "tools/harness/links.py",
+      "find": "return None if section in sections[path] else \"no such section\"",
+      "replace": "return None"
+    },
+    {
+      "name": "A broken doc path named in code is no longer reported.",
+      "file": "tools/harness/links.py",
+      "find": "if file.endswith(\".md\") else doc_paths(text)",
+      "replace": "if file.endswith(\".md\") else []"
+    },
+    {
+      "name": "A README.md placed anywhere outside docs/ is accepted as documentation.",
+      "file": "tools/harness/links.py",
+      "find": "file == path or (path.endswith",
+      "replace": "file == path or file.endswith(\"/\" + path) or (path.endswith"
+    },
+    {
+      "name": "A link to the second of two equally named headings is reported as broken.",
+      "file": "tools/harness/links.py",
+      "find": "anchor = f\"{name}-{repeat}\"\n        anchors.add",
+      "replace": "anchor = f\"{name}-{repeat + 1}\"\n        anchors.add"
+    },
+    {
+      "name": "An example link inside a longer code fence that itself shows a shorter fence is reported as broken.",
+      "file": "tools/harness/links.py",
+      "find": "(?P=fence)[`~]*",
+      "replace": "(?:`{3}|~{3})[`~]*"
+    },
+    {
+      "name": "A stray backtick hides a broken link in a later paragraph.",
+      "file": "tools/harness/links.py",
+      "find": "(?!\\n(?:{NEXT_BLOCK}|{BEFORE_FENCE}(?:{FENCE})))",
+      "replace": "(?!\\n{BEFORE_FENCE}(?:{FENCE}))"
+    },
+    {
+      "name": "With three headings of the same name on a page, a good link to the third is reported as broken.",
+      "file": "tools/harness/links.py",
+      "find": "        while anchor in anchors:",
+      "replace": "        if anchor in anchors:"
+    },
+    {
+      "name": "A good link to a heading that names code, such as `__init__` or `List<T>`, is reported as broken.",
+      "file": "tools/harness/links.py",
+      "find": "parts = re.split(r\"(`[^`]*`)\", text)",
+      "replace": "parts = [text]"
+    },
+    {
+      "name": "A reopened issue stays in the archive and is missing from the board.",
+      "file": "tools/harness/issues.py",
+      "find": "ARCHIVE if due else OPEN",
+      "replace": "ARCHIVE if due or issue.archived else OPEN"
+    },
+    {
+      "name": "`just issues --check` passes although the archive's index is out of date.",
+      "file": "tools/harness/issues.py",
+      "find": "if texts[path] != text]",
+      "replace": "if path == BOARD_PAGE and texts[path] != text]"
+    },
+    {
+      "name": "Two branches took the same issue number, and nobody is told.",
+      "file": "tools/harness/issues.py",
+      "find": "if first.id == second.id:",
+      "replace": "if first.path == second.path:"
+    },
+    {
+      "name": "When an issue moves, links to one of its sections lose the section.",
+      "file": "tools/harness/issues.py",
+      "find": "text[link.start + len(path) :]",
+      "replace": "text[link.start + len(link.target) :]"
+    },
+    {
+      "name": "When an issue moves, a page with several links to it is garbled.",
+      "file": "tools/harness/issues.py",
+      "find": "key=lambda link: -link.start",
+      "replace": "key=lambda link: link.start"
+    },
+    {
+      "name": "`just issues --check` passes although an issue is missing from the board, because of a mistake in its file's name.",
+      "file": "tools/harness/issues.py",
+      "find": "            problems.append(f\"{path}: an issue's name should be {prefix}-NNNN-short-title.md\")\n            continue",
+      "replace": "            continue"
+    },
+    {
+      "name": "A closed issue stays on the board a day longer than a week.",
+      "file": "tools/harness/issues.py",
+      "find": ">= DAYS_ON_BOARD",
+      "replace": "> DAYS_ON_BOARD"
+    },
+    {
+      "name": "After an issue is archived, the old file stays, so the issue exists twice.",
+      "file": "tools/harness/issues.py",
+      "find": "        (folder / old).unlink()\n",
+      "replace": ""
+    },
+    {
+      "name": "Links in other pages to an archived issue are not pointed at its new place.",
+      "file": "tools/harness/issues.py",
+      "find": "updated[new_path] = point_links(text, path, new_path, places, existing, prefix)",
+      "replace": "updated[new_path] = point_links(text, path, new_path, places, existing, prefix) if path in moves else text"
+    },
+    {
+      "name": "One stray Windows line end on a page gives the whole board Windows line ends.",
+      "file": "tools/harness/issues.py",
+      "find": "\"\\r\\n\" if around.count(\"\\r\\n\") * 2 > around.count(\"\\n\") else \"\\n\"",
+      "replace": "\"\\r\\n\" if \"\\r\\n\" in around else \"\\n\""
+    },
+    {
+      "name": "On a page with Windows line ends, a board that was written with others never gets them.",
+      "file": "tools/harness/issues.py",
+      "find": "around = text[: block.start()] + text[block.end() :]",
+      "replace": "around = text"
+    },
+    {
+      "name": "What was said in a session that lives on only in a resumed copy is lost to the dream.",
+      "file": "tools/harness/dream.py",
+      "find": "for message in session.messages if not message.copied}",
+      "replace": "for message in session.messages}"
+    },
+    {
+      "name": "When Claude Code marks the developer's messages in a new way, the dream leaves them out without a word.",
+      "file": "tools/harness/dream.py",
+      "find": "raise UnknownFormat(f'a message from an unknown origin, \"{kind}\"')",
+      "replace": "return False"
+    },
+    {
+      "name": "Conversations from another project whose folder name starts the same way end up in this project's dream.",
+      "file": "tools/harness/dream.py",
+      "find": "folder.startswith(f\"{root}/\")",
+      "replace": "folder.startswith(root)"
+    },
+    {
+      "name": "The warning that unread sessions will be deleted comes only once they are gone.",
+      "file": "tools/harness/dream.py",
+      "find": "if now >= end - EXPIRY_NOTICE]",
+      "replace": "if now >= end]"
+    },
+    {
+      "name": "What the developer typed after a long paste is missing from the dream when another paste follows.",
+      "file": "tools/harness/dream.py",
+      "find": "<pasted_content\\b[^>]*>([\\s\\S]*?)</pasted_content",
+      "replace": "<pasted_content\\b[^>]*>([\\s\\S]*)</pasted_content"
+    },
+    {
+      "name": "Other accounts on the machine can read the extracted conversations.",
+      "file": "tools/harness/dream.py",
+      "find": "Path(tempfile.mkdtemp(prefix=\"dream-\"))",
+      "replace": "Path(tempfile.gettempdir()) / f\"dream-{os.getpid()}\"\n    folder.mkdir()"
+    },
+    {
+      "name": "A dream silently leaves out content of an unknown kind instead of stopping.",
+      "file": "tools/harness/dream.py",
+      "find": "elif kind not in left_out:\n            raise",
+      "replace": "elif kind not in left_out and not isinstance(block, dict):\n            raise"
+    },
+    {
+      "name": "What the developer typed while the agent was working is missing from the dream.",
+      "file": "tools/harness/dream.py",
+      "find": "speaker, texts = DEVELOPER, queued_texts(record, scripted)",
+      "replace": "speaker, texts = DEVELOPER, []"
+    },
+    {
+      "name": "A session resumed after the last dream is never read again, so its new messages are lost.",
+      "file": "tools/harness/dream.py",
+      "find": "        kept = []\n",
+      "replace": "        if since is not None and session.messages and session.messages[0].time <= since:\n            continue\n        kept = []\n"
+    },
+    {
+      "name": "A dream fails while any session is still writing its transcript.",
+      "file": "tools/harness/dream.py",
+      "find": "break  # The session is still writing it.",
+      "replace": "raise UnknownFormat(f\"record {number}: cut off\") from None"
+    },
+    {
+      "name": "A commit that was amended in the detached main checkout is left behind without a warning, on no branch.",
+      "file": "tools/harness/show_branch.py",
+      "find": "not action.startswith(\"checkout:\")",
+      "replace": "action.startswith(\"commit:\")"
+    },
+    {
+      "name": "An ignored file in the main checkout, such as local settings, is overwritten by one that the branch tracks.",
+      "file": "tools/harness/show_branch.py",
+      "find": ", \"--no-overwrite-ignore\", \"--no-recurse-submodules\")",
+      "replace": ", \"--no-recurse-submodules\")"
+    },
+    {
+      "name": "The main checkout shows the older state on origin instead of the worktree's commits that aren't pushed yet.",
+      "file": "tools/harness/show_branch.py",
+      "find": " and (ref in local or f\"refs/heads/{name}\" not in local):",
+      "replace": ":"
+    },
+    {
+      "name": "`just inspect main` doesn't go back when another branch has \"main\" in its name.",
+      "file": "tools/harness/show_branch.py",
+      "find": "[search] if search in found else [name for",
+      "replace": "[name for"
+    },
+    {
+      "name": "After going back to the main branch the checkout is on no branch, so new commits there belong to none.",
+      "file": "tools/harness/show_branch.py",
+      "find": "git(*switch, name, cwd=checkout)",
+      "replace": "git(*switch, \"--detach\", ref, cwd=checkout)"
+    },
+    {
+      "name": "Looking at a branch leaves behind a commit made in the detached main checkout, which no branch has.",
+      "file": "tools/harness/show_branch.py",
+      "find": "if commit == head and not action.startswith(\"checkout:\"):",
+      "replace": "if commit == head and action.startswith(\"reset:\"):"
+    },
+    {
+      "name": "Run from a worktree, the uncommitted changes of the main checkout don't stop the switch.",
+      "file": "tools/harness/show_branch.py",
+      "find": "\"--ignore-submodules=all\", cwd=checkout)",
+      "replace": "\"--ignore-submodules=all\")"
+    },
+    {
+      "name": "`just inspect` lists the branches with the oldest first, so the one just worked on is at the bottom.",
+      "file": "tools/harness/show_branch.py",
+      "find": "--sort=-committerdate",
+      "replace": "--sort=committerdate"
+    },
+    {
+      "name": "What a test writes into the copy's own Git folder makes later cases look caught.",
+      "file": "tools/harness/mutations.py",
+      "find": "                path = f\"{inside}{entry.name}\"\n",
+      "replace": "                path = f\"{inside}{entry.name}\"\n                if entry.name == \".git\":\n                    continue\n"
+    },
+    {
+      "name": "A file that a run rewrites with the same length, such as a cache, isn't put back, so later cases look caught.",
+      "file": "tools/harness/mutations.py",
+      "find": "return status.st_mode, status.st_size, status.st_mtime_ns, status.st_ctime_ns, status.st_ino",
+      "replace": "return status.st_mode, status.st_size"
+    },
+    {
+      "name": "A case that makes the tests hang is reported as missed.",
+      "file": "tools/harness/mutations.py",
+      "find": "return MISSED if commands.execute(suite.command, copy, limit) == 0 else CAUGHT",
+      "replace": "return CAUGHT if commands.execute(suite.command, copy, limit) else MISSED"
+    },
+    {
+      "name": "A server that the tests started and didn't stop keeps running after the mutation test.",
+      "file": "tools/harness/mutations.py",
+      "find": "        except subprocess.TimeoutExpired:\n            return None\n        finally:\n            with self.lock:\n                self.running.discard(process)\n                # What the tests started and left behind, too.\n                kill(process)\n",
+      "replace": "        except subprocess.TimeoutExpired:\n            kill(process)\n            return None\n        finally:\n            with self.lock:\n                self.running.discard(process)\n"
+    },
+    {
+      "name": "Run from a Git hook, the mutation test replaces what the developer has staged.",
+      "file": "tools/harness/mutations.py",
+      "find": "self.env = environment_elsewhere()",
+      "replace": "self.env = dict(os.environ)"
+    },
+    {
+      "name": "When `timeout` stops the mutation test, the running tests and the temporary copies stay behind.",
+      "file": "tools/harness/mutations.py",
+      "find": "    signal.signal(signal.SIGTERM, stop_once)\n",
+      "replace": ""
+    },
+    {
+      "name": "With several suites, only the last one's missed cases count, and the task passes.",
+      "file": "tools/harness/mutations.py",
+      "find": "        for case, result in run_suite(folder, files, suite, cases).items():\n            print(f\"  {result}  {case.file}: {case.name}\")\n            missed += result == MISSED\n",
+      "replace": "        results = run_suite(folder, files, suite, cases)\n        for case, result in results.items():\n            print(f\"  {result}  {case.file}: {case.name}\")\n        missed = list(results.values()).count(MISSED)\n"
+    },
+    {
+      "name": "What the run on the unbroken code left behind makes the first case look caught.",
+      "file": "tools/harness/mutations.py",
+      "find": "            prepared[0].reset()\n",
+      "replace": ""
+    },
+    {
+      "name": "Of a session with transcripts in two folders, the dream gets only one, and the rest is lost without a word.",
+      "file": "tools/harness/dream.py",
+      "find": "        while (folder / f\"{name}.txt\").exists():\n            part += 1\n            name = f\"{base}_{part}\"\n",
+      "replace": ""
+    },
+    {
+      "name": "What the developer typed after a command, such as /dream, loses the words between two mentions of a note's tags.",
+      "file": "tools/harness/dream.py",
+      "find": "    command = command_typed(text)\n",
+      "replace": "    command = command_typed(without_notes(text))\n"
+    },
+    {
+      "name": "In a message about Claude Code's own tags, such as <task-notification>, the developer's words between two mentions are dropped.",
+      "file": "tools/harness/dream.py",
+      "find": "        added = rf\"^[ \\t]*(?:<({ADDED})",
+      "replace": "        added = rf\"(?:<({NOTES})"
+    },
+    {
+      "name": "When the developer starts a message by quoting a command's record, everything they wrote after the quote is dropped.",
+      "file": "tools/harness/dream.py",
+      "find": "if not command or without_notes(record[command.end() :]).strip():",
+      "replace": "if not command:"
+    },
+    {
+      "name": "Once a script continues a developer's session with claude -p, a queued message that doesn't say who wrote it is dropped instead of reported.",
+      "file": "tools/harness/dream.py",
+      "find": "scripted = next((is_scripted(record) for record in records if is_message(record)), False)",
+      "replace": "scripted = any(is_scripted(record) for record in records if is_message(record))"
+    },
+    {
+      "name": "Messages of a kind of origin that a new Claude Code version adds are dropped without a word, instead of stopping the dream.",
+      "file": "tools/harness/dream.py",
+      "find": "    raise UnknownFormat(f'a message from an unknown origin, \"{kind}\"')",
+      "replace": "    return False"
+    },
+    {
+      "name": "A message that doesn't say who wrote it is dropped without a word, instead of stopping the dream.",
+      "file": "tools/harness/dream.py",
+      "find": "        raise UnknownFormat(\"a message that doesn't say who wrote it\")\n    return []",
+      "replace": "        return []\n    return []"
+    },
+    {
+      "name": "What the developer writes after a quoted \"[Request interrupted by user]\" is dropped as if Claude Code had written it.",
+      "file": "tools/harness/dream.py",
+      "find": "(?:\\s*\\[Request interrupted by user[^\\]]*\\])*\\s*",
+      "replace": "(?:\\s*\\[Request interrupted by user[\\s\\S]*)?\\s*"
+    },
+    {
+      "name": "A message marked as the developer's is dropped as if a script had sent it, because its turn came through the SDK.",
+      "file": "tools/harness/dream.py",
+      "find": "return record.get(\"origin\") is None and record.get(\"turnOrigin\") == \"sdk\"",
+      "replace": "return record.get(\"turnOrigin\") == \"sdk\""
+    }
+  ]
+}

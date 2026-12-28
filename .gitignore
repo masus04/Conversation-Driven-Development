@@ -1,0 +1,8 @@
+.claude/worktrees/
+.claude/settings.local.json
+__pycache__/
+build/
+.DS_Store
+.env
+.env.*
+*.pem

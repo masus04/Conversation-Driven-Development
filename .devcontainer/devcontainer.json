@@ -1,0 +1,21 @@
+// The container that the project can be worked on in. Which tools the harness brings, how to
+// add the project's own, and what the container protects from:
+// .claude/skills/init-project/modules/isolation.md
+{
+  "name": "${localWorkspaceFolderBasename}",
+
+  // The project's part: the image, features for its tech stack, and what it needs besides.
+  // The stack's own devcontainer image will do, or another one based on Debian or Ubuntu. If
+  // that one runs as root, set "remoteUser" to another user.
+  "image": "mcr.microsoft.com/devcontainers/base:2.2.7-trixie",
+
+  "features": {
+    // The harness's part: Git, just, Python, gh and Claude Code.
+    "./harness": {}
+  },
+
+  // The harness's part: the same path inside and outside. Git links worktrees by it, and
+  // Claude Code files its transcripts under it.
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}"
+}

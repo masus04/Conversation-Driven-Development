@@ -1,0 +1,7 @@
+{
+  "issuePrefix": "CNN",
+  "mainBranch": "main",
+  "markdownOutsideDocs": [],
+  "mutationSuites": ["tools/harness/mutation_cases.json"],
+  "template": {"repository": "masus04/Conversation-Driven-Development"}
+}

@@ -1,0 +1,6 @@
+{
+  "autoMemoryEnabled": false,
+  "worktree": {
+    "baseRef": "head"
+  }
+}
